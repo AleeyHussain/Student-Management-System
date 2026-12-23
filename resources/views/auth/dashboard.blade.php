@@ -1,6 +1,10 @@
 @extends('layout')
 
 @section('content')
+<style>
+    .card-board { background: #173f3a; color: #fff; }
+    .card-pencil { background: #ffcc4d; color: #173f3a; }
+</style>
 <div class="container-fluid p-0">
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white py-3">
@@ -14,9 +18,9 @@
                 
                 <div class="row mt-4">
                     <div class="col-md-4">
-                        <div class="card bg-primary text-white mb-3 shadow-sm">
+                        <div class="card card-board mb-3 shadow-sm">
                             <div class="card-body">
-                                <h5 class="card-title text-white">Your Profile</h5>
+                                <h5 class="card-title">Your Profile</h5>
                                 <p class="card-text">Email: {{ Auth::user()->email }}</p>
                             </div>
                         </div>
@@ -24,18 +28,18 @@
                     
                     @if(Auth::user()->role == 'student')
                     <div class="col-md-4">
-                        <div class="card bg-success text-white mb-3 shadow-sm">
+                        <div class="card card-pencil mb-3 shadow-sm">
                             <div class="card-body">
-                                <h5 class="card-title text-white">My Enrolments</h5>
-                                <p class="card-text text-white">Check your current batch status.</p>
-                                <a href="{{ url('/enrollments') }}" class="btn btn-light btn-sm mt-2">View Details</a>
+                                <h5 class="card-title">My Enrolments</h5>
+                                <p class="card-text">Check your current batch status.</p>
+                                <a href="{{ url('/enrollments') }}" class="btn btn-light border btn-sm mt-2">View Details</a>
                             </div>
                         </div>
                     </div>
                     @endif
                 </div>
 
-                <p class="mt-4">Use the sidebar menu to navigate through the Student Management System.</p>
+                <p class="mt-4">Use the menu at the top to navigate through the Student Management System.</p>
             </div>
         </div>
     </div>
