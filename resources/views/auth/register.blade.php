@@ -10,6 +10,9 @@
     .btn-outline-3d:hover { background: #ffcc4d; color: #173f3a; }
     .text-blue-title { color: #173f3a; font-weight: 700; }
     .form-label { font-weight: 600; color: #4b5563; }
+    .role-select { height: 46px; cursor: pointer; font-weight: 500; color: #173f3a; }
+    .role-select:focus { border-color: #173f3a; box-shadow: 0 0 0 .2rem rgba(23,63,58,.2); }
+    .role-select option { background: #fff; color: #173f3a; }
 </style>
 
 <div class="container mt-5">
@@ -53,7 +56,7 @@
 
                 <div class="mb-4">
                     <label class="form-label">Register As</label>
-                    <select name="role" class="form-control" required>
+                    <select name="role" class="custom-select role-select" required>
                         <option value="student">Student</option>
                         <option value="teacher" @if(old('role') === 'teacher') selected @endif>Teacher</option>
                     </select>
