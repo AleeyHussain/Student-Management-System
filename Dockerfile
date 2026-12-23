@@ -31,6 +31,10 @@ COPY --from=assets /app/public/build ./public/build
 # Ensure Laravel storage & cache are writable
 RUN chmod -R 775 storage bootstrap/cache
 
+# Create SQLite database file and make it writable
+RUN mkdir -p database && touch database/database.sqlite && chmod -R 775 database
+RUN php artisan migrate --force
+
 EXPOSE 10000
 
 CMD php artisan config:clear && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}
