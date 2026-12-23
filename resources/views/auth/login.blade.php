@@ -1,46 +1,19 @@
 @extends('layout')
 @section('content')
 <style>
-    /* Custom 3D & Blue Styling */
-    .glass-card {
-        background: #f0f4f8;
-        border: none;
-        border-radius: 20px;
-        /* Neumorphic 3D shadow effect */
-        box-shadow: 10px 10px 20px #d1d9e6, -10px -10px 20px #ffffff;
-    }
-    .form-control {
-        border-radius: 10px;
-        border: 1px solid #e0e6ed;
-        background: #f8fafc;
-        /* Inset shadow for 3D input feel */
-        box-shadow: inset 2px 2px 5px #d1d9e6, inset -2px -2px 5px #ffffff;
-    }
-    .btn-3d-blue {
-        background: linear-gradient(145deg, #3b82f6, #2563eb);
-        border: none;
-        border-radius: 10px;
-        color: white;
-        transition: all 0.2s ease;
-        box-shadow: 4px 4px 8px #c1ccd9, -2px -2px 6px #ffffff;
-    }
-    .btn-3d-blue:active {
-        box-shadow: inset 2px 2px 5px rgba(0,0,0,0.2);
-        transform: translateY(2px);
-    }
-    .btn-outline-3d {
-        border-radius: 10px;
-        border: 2px solid #3b82f6;
-        color: #3b82f6;
-        background: #ffffff;
-        box-shadow: 3px 3px 6px #d1d9e6;
-    }
+    .glass-card { background: #fff; border: none; border-top: 5px solid #ffcc4d; border-radius: 20px; box-shadow: 0 12px 32px rgba(23,63,58,.15); }
+    .form-control { border-radius: 10px; border: 1px solid #d5e2de; background: #f8faf9; }
+    .form-control:focus { border-color: #173f3a; box-shadow: 0 0 0 .2rem rgba(23,63,58,.2); }
+    .btn-3d-blue { background: #173f3a; border: none; border-radius: 999px; color: #fff; }
+    .btn-3d-blue:hover { background: #22584f; color: #fff; }
+    .btn-outline-3d { border-radius: 999px; border: 2px solid #ffcc4d; color: #173f3a; background: #fff; }
+    .btn-outline-3d:hover { background: #ffcc4d; color: #173f3a; }
 </style>
 
 <div class="container mt-5">
     <div class="card glass-card col-md-6 mx-auto p-4">
         <div class="text-center mb-4">
-            <h3 class="fw-bold" style="color: #1e40af;">Welcome Back</h3>
+            <h3 class="fw-bold" style="color: #173f3a;">Welcome Back</h3>
             <p class="text-muted">Login to manage your classes</p>
         </div>
 
