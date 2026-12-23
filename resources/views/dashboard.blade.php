@@ -74,9 +74,7 @@
                 <div>&bull; Ready for custom branding &amp; institutional hosting</div>
             </div>
             <p class="mt-5 border-t border-[#e9ecef] pt-3 text-xs text-[#6c757d]">
-                Client evaluation build on
-                <a href="https://student-management-system-1-fzi2.onrender.com" class="underline hover:text-[#212529]">Render</a>
-                —sample sandbox figures shown for demonstration.
+               
             </p>
         </div>
     </div>
