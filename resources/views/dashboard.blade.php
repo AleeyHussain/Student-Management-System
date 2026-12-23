@@ -1,6 +1,13 @@
-<x-layouts::app :title="__('Dashboard')">
-    <div class="space-y-4 rounded bg-[#f4f6f8] p-4 text-[#212529]">
-        {{-- Top Hero Card --}}
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ __('Dashboard') }} — Institutional Student Management System</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="min-h-screen bg-[#f4f6f8] text-[#212529]">
+    <div class="mx-auto max-w-6xl space-y-4 p-6">
         <div class="rounded border border-[#dee2e6] bg-white p-5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
@@ -28,7 +35,6 @@
             </div>
         </div>
 
-        {{-- 3 Metric Cards --}}
         <div class="grid gap-4 md:grid-cols-3">
             <div class="rounded border border-[#dee2e6] border-l-4 border-l-[#2c3b46] bg-white p-5 shadow-sm">
                 <p class="text-xs font-semibold uppercase tracking-wide text-[#6c757d]">Institutes Using</p>
@@ -47,7 +53,6 @@
             </div>
         </div>
 
-        {{-- Demo Overview Panel --}}
         <div class="rounded border border-[#dee2e6] bg-white p-5 shadow-sm">
             <h2 class="border-b border-[#e9ecef] pb-3 text-lg font-semibold text-[#212529]">
                 Demo Overview &amp; Modules
@@ -59,8 +64,11 @@
                 <div>• Ready for custom branding &amp; institutional hosting</div>
             </div>
             <p class="mt-5 border-t border-[#e9ecef] pt-3 text-xs text-[#6c757d]">
-                Client evaluation build on [Render](https://student-management-system-1-fzi2.onrender.com/)—sample sandbox figures shown for demonstration.
+                Client evaluation build on
+                <a href="https://student-management-system-1-fzi2.onrender.com/" class="underline hover:text-[#212529]">Render</a>
+                —sample sandbox figures shown for demonstration.
             </p>
         </div>
     </div>
-</x-layouts::app>
+</body>
+</html>
