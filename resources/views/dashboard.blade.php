@@ -1,82 +1,89 @@
+@php
+    $user = auth()->user();
+    $isAdmin = $user?->role === 'admin';
+
+    if ($isAdmin) {
+        $stats = [
+            'Students' => [\App\Models\Student::count(), 'students'],
+            'Teachers' => [\App\Models\Teacher::count(), 'teachers'],
+            'Courses'  => [\App\Models\Course::count(), 'courses'],
+            'Batches'  => [\App\Models\Batch::count(), 'batches'],
+        ];
+        $recent = \App\Models\Enrollment::with('student', 'batch.course')->latest()->take(5)->get();
+    }
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ __('Dashboard') }} — Institutional Student Management System</title>
+    <title>Dashboard — Student Management System</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-[#f4f6f8] text-[#212529]">
-    <div class="mx-auto max-w-6xl space-y-4 p-6">
-        {{-- Top Navigation Bar --}}
-        <div class="flex flex-wrap items-center justify-between gap-3 rounded border border-[#dee2e6] bg-white px-5 py-3 shadow-sm">
-            <div class="flex items-center gap-3">
-                <a href="{{ url('/') }}"
-   class="inline-flex items-center rounded bg-[#2c3b46] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1f2a32]">
-    &larr; Home
-</a>
-                <span class="text-sm font-medium text-[#495057]">Client Demo Overview</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ url('/courses') }}" class="rounded bg-[#28a745] px-4 py-2 text-sm font-medium text-white hover:bg-[#218838]">
-                    + Manage Courses
-                </a>
-                <a href="{{ url('/teachers') }}" class="rounded border border-[#ced4da] bg-white px-4 py-2 text-sm font-medium text-[#343a40] hover:bg-[#f8f9fa]">
-                    Teachers
-                </a>
-                <a href="{{ url('/batches') }}" class="rounded border border-[#ced4da] bg-white px-4 py-2 text-sm font-medium text-[#343a40] hover:bg-[#f8f9fa]">
-                    Batches
-                </a>
+<body class="min-h-screen bg-[#f4f7f6] text-[#212529]">
+    <nav class="border-b-4 border-[#ffcc4d] bg-[#173f3a] text-white">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3">
+            <a href="{{ url('/') }}" class="text-lg font-bold">Student Management</a>
+            <div class="flex flex-wrap items-center gap-2 text-sm">
+                @if($isAdmin)
+                    @foreach(['students', 'teachers', 'courses', 'batches', 'enrollments'] as $path)
+                        <a href="{{ url($path) }}" class="rounded-full px-3 py-1.5 hover:bg-white/10">{{ ucfirst($path) }}</a>
+                    @endforeach
+                @endif
+                @auth
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button class="cursor-pointer rounded-full border border-white/40 px-4 py-1.5 hover:bg-white hover:text-[#173f3a]">Logout</button>
+                    </form>
+                @endauth
             </div>
         </div>
+    </nav>
 
-        {{-- Hero Card --}}
-        <div class="rounded border border-[#dee2e6] bg-white p-5 shadow-sm">
-            <span class="inline-block rounded bg-[#e9ecef] px-2.5 py-0.5 text-xs font-semibold text-[#495057]">
-                Client Demo
-            </span>
-            <h1 class="mt-2 text-2xl font-semibold text-[#212529]">
-                Institutional Student Management System
-            </h1>
-            <p class="mt-1 text-sm text-[#6c757d]">
-                Built for your ease—manage students, faculty, courses, and batches from one clean admin workspace.
-            </p>
-        </div>
+    <main class="mx-auto max-w-6xl space-y-5 p-6">
+        <section class="rounded-2xl bg-white p-6 shadow-sm">
+            <h1 class="text-2xl font-bold">Welcome back{{ $user ? ', '.$user->name : '' }}</h1>
+            <p class="mt-1 text-sm text-gray-500">{{ now()->format('l, j F Y') }}</p>
+            @if($isAdmin)
+                <div class="mt-4 flex flex-wrap gap-2">
+                    @foreach(['students' => 'Add student', 'teachers' => 'Add teacher', 'courses' => 'Add course', 'batches' => 'Create batch'] as $path => $label)
+                        <a href="{{ url($path.'/create') }}" class="rounded-full bg-[#ffcc4d] px-4 py-2 text-sm font-semibold text-[#173f3a] hover:bg-[#f5bd2e]">{{ $label }}</a>
+                    @endforeach
+                </div>
+            @endif
+        </section>
 
-        {{-- Metric Cards --}}
-        <div class="grid gap-4 md:grid-cols-3">
-            <div class="rounded border border-[#dee2e6] border-l-4 border-l-[#2c3b46] bg-white p-5 shadow-sm">
-                <p class="text-xs font-semibold uppercase tracking-wide text-[#6c757d]">Institutes Using</p>
-                <p class="mt-2 text-3xl font-bold text-[#212529]">7</p>
-                <p class="mt-1 text-xs text-[#6c757d]">Active institutional rollouts</p>
-            </div>
-            <div class="rounded border border-[#dee2e6] border-l-4 border-l-[#28a745] bg-white p-5 shadow-sm">
-                <p class="text-xs font-semibold uppercase tracking-wide text-[#6c757d]">Students Managed</p>
-                <p class="mt-2 text-3xl font-bold text-[#212529]">3,500+</p>
-                <p class="mt-1 text-xs text-[#6c757d]">Enrollment, profiles &amp; records</p>
-            </div>
-            <div class="rounded border border-[#dee2e6] border-l-4 border-l-[#495057] bg-white p-5 shadow-sm">
-                <p class="text-xs font-semibold uppercase tracking-wide text-[#6c757d]">Teachers Managed</p>
-                <p class="mt-2 text-3xl font-bold text-[#212529]">70+</p>
-                <p class="mt-1 text-xs text-[#6c757d]">Faculty directory &amp; assignments</p>
-            </div>
-        </div>
+        @if($isAdmin)
+            <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                @foreach($stats as $label => [$count, $path])
+                    <a href="{{ url($path) }}" class="rounded-2xl border-l-4 border-[#ffcc4d] bg-white p-5 shadow-sm hover:bg-amber-50">
+                        <p class="text-3xl font-bold text-[#173f3a]">{{ $count }}</p>
+                        <p class="text-sm text-gray-500">{{ $label }}</p>
+                    </a>
+                @endforeach
+            </section>
 
-        {{-- Demo Overview Panel --}}
-        <div class="rounded border border-[#dee2e6] bg-white p-5 shadow-sm">
-            <h2 class="border-b border-[#e9ecef] pb-3 text-lg font-semibold text-[#212529]">
-                Demo Overview &amp; Modules
-            </h2>
-            <div class="mt-4 grid gap-3 text-sm text-[#495057] md:grid-cols-2">
-                <div>&bull; Student admissions, lists &amp; enrollment tracking</div>
-                <div>&bull; Faculty &amp; teacher directory management</div>
-                <div>&bull; Course syllabi, durations &amp; batch scheduling</div>
-                <div>&bull; Ready for custom branding &amp; institutional hosting</div>
-            </div>
-            <p class="mt-5 border-t border-[#e9ecef] pt-3 text-xs text-[#6c757d]">
-               
-            </p>
-        </div>
-    </div>
+            <section class="overflow-x-auto rounded-2xl bg-white p-6 shadow-sm">
+                <h2 class="mb-3 text-lg font-semibold">Recent enrolments</h2>
+                <table class="w-full text-left text-sm">
+                    <thead class="text-gray-500">
+                        <tr><th class="py-2">Student</th><th>Course</th><th>Batch</th><th>Added</th></tr>
+                    </thead>
+                    <tbody>
+                        @forelse($recent as $enrollment)
+                            <tr class="border-t border-gray-100">
+                                <td class="py-2">{{ $enrollment->student?->name }}</td>
+                                <td>{{ $enrollment->batch?->course?->name }}</td>
+                                <td>{{ $enrollment->batch?->name }}</td>
+                                <td>{{ $enrollment->created_at?->diffForHumans() }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="4" class="py-4 text-gray-500">No enrolments yet.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </section>
+        @endif
+    </main>
 </body>
 </html>
