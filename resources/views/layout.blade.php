@@ -10,34 +10,139 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 
     <style>
+        :root {
+            --board: #173f3a;   /* chalkboard green */
+            --chalk: #f3f7f5;
+            --pencil: #ffcc4d;  /* pencil yellow */
+        }
+
         body {
             font-family: 'Inter', sans-serif;
             background-color: #f4f7f6;
             color: #333;
         }
 
-        .navbar {
-            background-color: #ffffff !important;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            margin-bottom: 24px;
-            padding: 12px 0;
+        .app-nav {
+            background: var(--board);
+            border-bottom: 3px solid var(--pencil);
+            box-shadow: 0 6px 20px rgba(23, 63, 58, .18);
+            margin-bottom: 28px;
+            padding: 10px 0;
         }
 
-        .nav-link.active-link {
-            background-color: #2c3e50;
-            color: #ffffff !important;
-            border-radius: 6px;
+        .app-nav .navbar-brand {
+            display: flex;
+            align-items: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            margin-right: 10px;
+            border-radius: 10px;
+            background: var(--pencil);
+            color: var(--board);
+        }
+
+        .app-nav .nav-link {
+            display: flex;
+            align-items: center;
+            margin: 2px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            color: rgba(243, 247, 245, .8);
+            font-size: .9rem;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: background-color .2s, color .2s;
+        }
+
+        .app-nav .nav-link .fa { margin-right: 7px; }
+
+        .app-nav .nav-link:hover {
+            background: rgba(255, 255, 255, .1);
+            color: #fff;
+        }
+
+        .app-nav .nav-link.active {
+            background: var(--chalk);
+            color: var(--board);
             font-weight: 600;
         }
 
-        .logout-btn {
-            color: #e74c3c;
-            border-color: #e74c3c;
+        .user-area {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
         }
 
-        .logout-btn:hover {
-            background-color: #e74c3c;
-            color: #ffffff;
+        .avatar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            margin-right: 10px;
+            border: 2px solid var(--pencil);
+            border-radius: 50%;
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .user-meta {
+            margin-right: 14px;
+            color: #fff;
+            font-size: .85rem;
+            line-height: 1.25;
+        }
+
+        .user-meta small {
+            display: block;
+            color: rgba(243, 247, 245, .7);
+        }
+
+        .btn-nav {
+            border-radius: 999px;
+            padding: 6px 14px;
+            border: 1px solid rgba(255, 255, 255, .35);
+            color: #fff;
+        }
+
+        .btn-nav:hover {
+            background: #fff;
+            color: var(--board);
+        }
+
+        .btn-nav-primary,
+        .btn-nav-primary:hover {
+            background: var(--pencil);
+            border-color: var(--pencil);
+            color: var(--board);
+            font-weight: 600;
+        }
+
+        .app-nav a:focus-visible,
+        .app-nav button:focus-visible {
+            outline: 2px solid var(--pencil);
+            outline-offset: 2px;
+        }
+
+        /* Collapsed menu (below Bootstrap's xl breakpoint) */
+        @media (max-width: 1199.98px) {
+            .app-nav .navbar-collapse { padding-top: 12px; }
+            .app-nav .nav-link { border-radius: 10px; }
+            .user-area {
+                margin-top: 10px;
+                padding-top: 12px;
+                border-top: 1px solid rgba(255, 255, 255, .15);
+            }
+            .user-meta { margin-right: auto; }
         }
 
         /* Top loader bar */
@@ -47,7 +152,7 @@
             left: 0;
             height: 3px;
             width: 0%;
-            background: #04AA6D;
+            background: var(--pencil);
             z-index: 9999;
             transition: width 0.25s ease, opacity 0.25s ease;
         }
@@ -76,10 +181,25 @@
         </div>
     </div>
 
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    @php
+        $role = optional(Auth::user())->role;
+
+        // [label, path, icon, visible?]
+        $links = [
+            ['Home',      'dashboard',   'home',        true],
+            ['Teachers',  'teachers',    'user',        $role === 'admin'],
+            ['Batches',   'batches',     'calendar',    $role === 'admin'],
+            ['Courses',   'courses',     'book',        in_array($role, ['admin', 'teacher'])],
+            ['Students',  'students',    'users',       Auth::check()],
+            ['Enrolment', 'enrollments', 'pencil-square-o', Auth::check()],
+        ];
+    @endphp
+
+    <nav class="navbar navbar-expand-xl navbar-dark sticky-top app-nav">
         <div class="container">
-            <a class="navbar-brand font-weight-bold" href="{{ url('/dashboard') }}">
-                Student Management System
+            <a class="navbar-brand" href="{{ url('/dashboard') }}">
+                <span class="brand-mark"><i class="fa fa-graduation-cap" aria-hidden="true"></i></span>
+                Student Management
             </a>
 
             <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#rbacNavbar" aria-controls="rbacNavbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,51 +207,36 @@
             </button>
 
             <div class="collapse navbar-collapse" id="rbacNavbar">
-                <ul class="navbar-nav mr-auto">
-                    <li class="nav-item">
-                        <a class="nav-link {{ Request::is('dashboard') ? 'active-link' : '' }}" href="{{ url('/dashboard') }}">Home</a>
-                    </li>
-
-                    @auth
-                        @if(Auth::user()->role == 'admin')
+                <ul class="navbar-nav mr-auto ml-xl-3">
+                    @foreach($links as [$label, $path, $icon, $visible])
+                        @if($visible)
+                            @php $active = Request::is($path, $path.'/*'); @endphp
                             <li class="nav-item">
-                                <a class="nav-link {{ Request::is('teachers*') ? 'active-link' : '' }}" href="{{ url('/teachers') }}">Teacher</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ Request::is('batches*') ? 'active-link' : '' }}" href="{{ url('/batches') }}">Batches</a>
+                                <a class="nav-link {{ $active ? 'active' : '' }}" href="{{ url($path) }}" @if($active) aria-current="page" @endif>
+                                    <i class="fa fa-{{ $icon }}" aria-hidden="true"></i>{{ $label }}
+                                </a>
                             </li>
                         @endif
-
-                        @if(Auth::user()->role == 'admin' || Auth::user()->role == 'teacher')
-                            <li class="nav-item">
-                                <a class="nav-link {{ Request::is('courses*') ? 'active-link' : '' }}" href="{{ url('/courses') }}">Courses</a>
-                            </li>
-                        @endif
-
-                        <li class="nav-item">
-                            <a class="nav-link {{ Request::is('students*') ? 'active-link' : '' }}" href="{{ url('/students') }}">Student List</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ Request::is('enrollments*') ? 'active-link' : '' }}" href="{{ url('/enrollments') }}">Enrolment</a>
-                        </li>
-                    @endauth
+                    @endforeach
                 </ul>
 
-                <div class="d-flex align-items-center">
+                <div class="user-area">
                     @auth
-                        <span class="navbar-text mr-3">
-                            Logged in as: <strong>{{ ucfirst(Auth::user()->role) }}</strong>
+                        <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}</span>
+                        <span class="user-meta">
+                            {{ \Illuminate\Support\Str::limit(Auth::user()->name, 16) }}
+                            <small>{{ ucfirst($role) }}</small>
                         </span>
                         <form action="{{ route('logout') }}" method="POST" class="mb-0">
                             @csrf
-                            <button type="submit" class="btn btn-sm btn-outline-danger logout-btn">
-                                <i class="fa fa-sign-out"></i> Logout
+                            <button type="submit" class="btn btn-sm btn-nav">
+                                <i class="fa fa-sign-out" aria-hidden="true"></i> Logout
                             </button>
                         </form>
                     @else
-                        <a class="btn btn-sm btn-outline-secondary mr-2" href="{{ route('login') }}">Login</a>
-                        <a class="btn btn-sm btn-success" href="{{ route('register') }}">Register</a>
-                    @endguest
+                        <a class="btn btn-sm btn-nav mr-2" href="{{ route('login') }}">Login</a>
+                        <a class="btn btn-sm btn-nav btn-nav-primary" href="{{ route('register') }}">Register</a>
+                    @endauth
                 </div>
             </div>
         </div>
@@ -173,13 +278,17 @@
 
             document.addEventListener('click', (e) => {
                 const link = e.target.closest('a[href]');
-                if (!link) return;
+                if (!link || e.defaultPrevented) return;
                 const href = link.getAttribute('href');
-                if (!href || href.startsWith('#') || link.target === '_blank' || e.ctrlKey || e.metaKey) return;
+                if (/^(#|mailto:|tel:|javascript:)/.test(href) || link.target === '_blank' ||
+                    link.hasAttribute('download') || e.ctrlKey || e.metaKey || e.shiftKey) return;
                 showLoader();
             });
 
-            document.addEventListener('submit', () => showLoader());
+            // Skip cancelled submits, e.g. when the user presses "Cancel" on a confirm()
+            document.addEventListener('submit', (e) => {
+                if (!e.defaultPrevented) showLoader();
+            });
             window.addEventListener('pageshow', hideLoader);
         })();
     </script>
