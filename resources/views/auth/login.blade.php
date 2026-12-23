@@ -42,6 +42,7 @@
                 </div>
 
                 <a href="{{ route('register') }}" class="btn btn-outline-3d w-100">Create New Account</a>
+                <a href="{{ route('demo') }}" class="btn btn-link w-100 mt-2" style="color:#173f3a;">Continue as guest</a>
             </form>
         </div>
     </div>

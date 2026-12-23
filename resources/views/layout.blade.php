@@ -187,6 +187,7 @@
         // [label, path, icon, visible?]
         $links = [
             ['Home',      'dashboard',   'home',        true],
+            ['Requests',  'registration-requests', 'envelope', $role === 'admin'],
             ['Teachers',  'teachers',    'user',        $role === 'admin'],
             ['Batches',   'batches',     'calendar',    $role === 'admin'],
             ['Courses',   'courses',     'book',        in_array($role, ['admin', 'teacher'])],

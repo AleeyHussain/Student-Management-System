@@ -1,0 +1,12 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class RegistrationRequest extends Model
+{
+    protected $fillable = ['name', 'email', 'phone', 'school', 'role', 'password'];
+
+    protected $hidden = ['password'];
+}

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\RegistrationRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 
@@ -30,22 +32,19 @@ class CustomAuthController extends Controller
      */
     public function register(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users',
-            'password' => 'required|min:6|confirmed',
-            // REMOVED 'admin' from validation to prevent unauthorized admin accounts
-            'role' => 'required|in:teacher,student' 
+            'email' => 'required|email|unique:users|unique:registration_requests',
+            'phone' => 'required|string|max:20',
+            'school' => ['required', Rule::in(config('demo.schools'))],
+            'role' => 'required|in:teacher,student',
+            'password' => 'required|min:8|confirmed',
         ]);
 
-        User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role' => $request->role,
-        ]);
+        $data['password'] = Hash::make($data['password']);
+        RegistrationRequest::create($data);
 
-        return redirect('/login')->with('success', 'Registration successful! Please login.');
+        return redirect('/register')->with('success', 'Your details have been sent to the admin. You can log in once your account is approved.');
     }
 
     /**

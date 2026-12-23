@@ -23,6 +23,9 @@
         </div>
 
         <div class="card-body">
+            @if(session('success'))
+                <div class="alert alert-success">{{ session('success') }}</div>
+            @endif
             @if($errors->any())
                 <div class="alert alert-danger">{{ $errors->first() }}</div>
             @endif
@@ -54,6 +57,22 @@
                     </div>
                 </div>
 
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="tel" name="phone" value="{{ old('phone') }}" class="form-control" placeholder="03xx xxxxxxx" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">School</label>
+                        <select name="school" class="custom-select role-select" required>
+                            <option value="">Select your school</option>
+                            @foreach(config('demo.schools') as $school)
+                                <option @if(old('school') === $school) selected @endif>{{ $school }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
                 <div class="mb-4">
                     <label class="form-label">Register As</label>
                     <select name="role" class="custom-select role-select" required>
@@ -62,7 +81,7 @@
                     </select>
                 </div>
 
-                <button type="submit" class="btn btn-3d-blue btn-lg w-100">Create Account</button>
+                <button type="submit" class="btn btn-3d-blue btn-lg w-100">Send details to admin</button>
                 
                 <div class="text-center mt-4">
                     <a href="{{ route('login') }}" class="text-decoration-none" style="color: #173f3a; font-weight: 500;">
