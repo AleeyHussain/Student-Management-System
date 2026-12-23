@@ -35,6 +35,8 @@ RUN chmod -R 775 storage bootstrap/cache
 RUN mkdir -p database && touch database/database.sqlite && chmod -R 775 database
 RUN php artisan migrate --force
 
+RUN php artisan tinker --execute="App\Models\User::firstOrCreate(['email' => 'admin@admin.com'], ['name' => 'Admin', 'password' => bcrypt('password123'), 'role' => 'admin']);"
+
 EXPOSE 10000
 
 CMD php artisan config:clear && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}
