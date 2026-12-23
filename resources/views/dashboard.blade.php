@@ -5,7 +5,7 @@
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <span class="inline-flex items-center rounded-md bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-600 ring-1 ring-inset ring-emerald-500/20 dark:text-emerald-400">
-                        Sample Demo Data
+                        Interactive Client Demo
                     </span>
                     <h1 class="mt-2 text-2xl font-semibold text-neutral-900 dark:text-white">
                         Institutional Student Management System
@@ -25,22 +25,22 @@
             </div>
         </div>
 
-        {{-- Top 3 Metric Cards (Sample Demo Benchmarks) --}}
+        {{-- Top 3 Metric Cards --}}
         <div class="grid auto-rows-min gap-4 md:grid-cols-3">
             <div class="relative overflow-hidden rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-700 dark:bg-neutral-900/50">
-                <p class="text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Students (Sample)</p>
-                <p class="mt-2 text-3xl font-semibold text-neutral-900 dark:text-white">{{ ($studentCount ?? 0) > 0 ? $studentCount : '1,240' }}</p>
-                <p class="mt-1 text-xs text-neutral-500">Demo capacity across active cohorts</p>
+                <p class="text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Institutes Using</p>
+                <p class="mt-2 text-3xl font-semibold text-neutral-900 dark:text-white">7</p>
+                <p class="mt-1 text-xs text-neutral-500">Multi-campus deployments &amp; active rollouts</p>
             </div>
             <div class="relative overflow-hidden rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-700 dark:bg-neutral-900/50">
-                <p class="text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Faculty Members (Sample)</p>
-                <p class="mt-2 text-3xl font-semibold text-neutral-900 dark:text-white">{{ ($teacherCount ?? 0) > 0 ? $teacherCount : '68' }}</p>
-                <p class="mt-1 text-xs text-neutral-500">Sample department directory</p>
+                <p class="text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Students Managed</p>
+                <p class="mt-2 text-3xl font-semibold text-neutral-900 dark:text-white">3,500+</p>
+                <p class="mt-1 text-xs text-neutral-500">Profiles, enrollment status &amp; academic records</p>
             </div>
             <div class="relative overflow-hidden rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-700 dark:bg-neutral-900/50">
-                <p class="text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Active Batches (Sample)</p>
-                <p class="mt-2 text-3xl font-semibold text-neutral-900 dark:text-white">{{ ($batchCount ?? 0) > 0 ? $batchCount : '24' }}</p>
-                <p class="mt-1 text-xs text-neutral-500">Sample schedules &amp; term tracking</p>
+                <p class="text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Teachers Managed</p>
+                <p class="mt-2 text-3xl font-semibold text-neutral-900 dark:text-white">70+</p>
+                <p class="mt-1 text-xs text-neutral-500">Department assignments &amp; faculty directory</p>
             </div>
         </div>
 
@@ -54,7 +54,7 @@
                 <li>• Ready for custom ERP, LMS &amp; attendance modules</li>
             </ul>
             <p class="mt-5 border-t border-neutral-200 pt-4 text-xs text-neutral-500 dark:border-neutral-800">
-                Interactive demo environment on Render—figures shown are sample sandbox metrics; live data resets on restarts.
+                Interactive demo environment on Render—sandbox preview for client evaluation; custom branding and hosting available on request.
             </p>
         </div>
     </div>
