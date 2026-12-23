@@ -4,129 +4,184 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Management System</title>
-    
-    <!-- CSS Links -->
+
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
-    <link href="https://fonts.googleapis.com" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-    
+
     <style>
-        body { 
-            font-family: 'Inter', sans-serif; 
-            background-color: #f4f7f6; 
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
             color: #333;
         }
 
         .navbar {
             background-color: #ffffff !important;
             box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            margin-bottom: 30px;
-            padding: 15px 0;
+            margin-bottom: 24px;
+            padding: 12px 0;
         }
 
-        .sidebar {
+        .nav-link.active-link {
             background-color: #2c3e50;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            padding: 10px 0;
-            min-height: 400px;
-        }
-
-        .sidebar a, .sidebar button {
-            display: block;
-            width: 100%;
-            text-align: left;
-            color: #bdc3c7;
-            padding: 14px 20px;
-            text-decoration: none;
-            font-weight: 400;
-            transition: all 0.3s ease;
-            border-left: 4px solid transparent;
-            background: none;
-            border-top: none;
-            border-right: none;
-            border-bottom: none;
-            cursor: pointer;
-        }
-
-        .sidebar a.active {
-            background-color: #34495e;
             color: #ffffff !important;
-            border-left: 4px solid #04AA6D;
+            border-radius: 6px;
             font-weight: 600;
         }
 
-        .sidebar a:hover:not(.active), .sidebar button:hover {
-            background-color: #3e5871;
-            color: #ffffff;
-            padding-left: 25px;
-            text-decoration: none;
+        .logout-btn {
+            color: #e74c3c;
+            border-color: #e74c3c;
         }
 
-        .logout-btn { color: #e74c3c !important; }
+        .logout-btn:hover {
+            background-color: #e74c3c;
+            color: #ffffff;
+        }
+
+        /* Top loader bar */
+        #top-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: #04AA6D;
+            z-index: 9999;
+            transition: width 0.25s ease, opacity 0.25s ease;
+        }
+
+        /* Centered spinner overlay */
+        #page-spinner {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.65);
+            z-index: 9998;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #page-spinner.show {
+            display: flex;
+        }
     </style>
 </head>
-
 <body>
+    <div id="top-loader"></div>
+    <div id="page-spinner" aria-hidden="true">
+        <div class="spinner-border text-success" role="status">
+            <span class="sr-only">Loading...</span>
+        </div>
+    </div>
 
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
         <div class="container">
-            <a class="navbar-brand" href="#"><h2>Student Management System</h2></a>
-            @auth
-                <span class="navbar-text">
-                    Logged in as: <strong>{{ ucfirst(Auth::user()->role) }}</strong>
-                </span>
-            @endauth
+            <a class="navbar-brand font-weight-bold" href="{{ url('/dashboard') }}">
+                Student Management System
+            </a>
+
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#rbacNavbar" aria-controls="rbacNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="rbacNavbar">
+                <ul class="navbar-nav mr-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {{ Request::is('dashboard') ? 'active-link' : '' }}" href="{{ url('/dashboard') }}">Home</a>
+                    </li>
+
+                    @auth
+                        @if(Auth::user()->role == 'admin')
+                            <li class="nav-item">
+                                <a class="nav-link {{ Request::is('teachers*') ? 'active-link' : '' }}" href="{{ url('/teachers') }}">Teacher</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {{ Request::is('batches*') ? 'active-link' : '' }}" href="{{ url('/batches') }}">Batches</a>
+                            </li>
+                        @endif
+
+                        @if(Auth::user()->role == 'admin' || Auth::user()->role == 'teacher')
+                            <li class="nav-item">
+                                <a class="nav-link {{ Request::is('courses*') ? 'active-link' : '' }}" href="{{ url('/courses') }}">Courses</a>
+                            </li>
+                        @endif
+
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::is('students*') ? 'active-link' : '' }}" href="{{ url('/students') }}">Student List</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ Request::is('enrollments*') ? 'active-link' : '' }}" href="{{ url('/enrollments') }}">Enrolment</a>
+                        </li>
+                    @endauth
+                </ul>
+
+                <div class="d-flex align-items-center">
+                    @auth
+                        <span class="navbar-text mr-3">
+                            Logged in as: <strong>{{ ucfirst(Auth::user()->role) }}</strong>
+                        </span>
+                        <form action="{{ route('logout') }}" method="POST" class="mb-0">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-outline-danger logout-btn">
+                                <i class="fa fa-sign-out"></i> Logout
+                            </button>
+                        </form>
+                    @else
+                        <a class="btn btn-sm btn-outline-secondary mr-2" href="{{ route('login') }}">Login</a>
+                        <a class="btn btn-sm btn-success" href="{{ route('register') }}">Register</a>
+                    @endguest
+                </div>
+            </div>
         </div>
     </nav>
 
     <div class="container">
-        <div class="row">
-            <div class="col-md-3">
-                <div class="sidebar">
-                    <!-- Home is visible to everyone -->
-                    <a class="{{ Request::is('dashboard') ? 'active' : '' }}" href="{{ url('/dashboard') }}">Home</a>
-
-                    @auth
-                        <!-- 1. ADMIN ONLY LINKS -->
-                        @if(Auth::user()->role == 'admin')
-                            <a class="{{ Request::is('teachers*') ? 'active' : '' }}" href="{{ url('/teachers') }}">Teacher</a>
-                            <a class="{{ Request::is('courses*') ? 'active' : '' }}" href="{{ url('/courses') }}">Courses</a>
-                            <a class="{{ Request::is('batches*') ? 'active' : '' }}" href="{{ url('/batches') }}">Batches</a>
-                        @endif
-
-                        <!-- 2. ACCESSIBLE TO ADMIN AND TEACHER -->
-                        @if(Auth::user()->role == 'admin' || Auth::user()->role == 'teacher')
-                            <a class="{{ Request::is('courses*') ? 'active' : '' }}" href="{{ url('/courses') }}">Courses</a>
-                        @endif
-
-                        <!-- 3. ACCESSIBLE TO EVERYONE (including Students) -->
-                        <a class="{{ Request::is('students*') ? 'active' : '' }}" href="{{ url('/students') }}">Student List</a>
-                        <a class="{{ Request::is('enrollments*') ? 'active' : '' }}" href="{{ url('/enrollments') }}">Enrolment</a>
-
-                        <!-- LOGOUT SECTION -->
-                        <hr style="border-color: #3e5871;">
-                        <form action="{{ route('logout') }}" method="POST">
-                            @csrf
-                            <button type="submit" class="logout-btn">
-                                <i class="fa fa-sign-out"></i> Logout
-                            </button>
-                        </form>
-                    @endauth
-
-                    @guest
-                        <a href="{{ route('login') }}">Login</a>
-                        <a href="{{ route('register') }}">Register</a>
-                    @endguest
-                </div>
-            </div>
-
-            <div class="col-md-9">
-                @yield('content')
-            </div>
-        </div>
+        @yield('content')
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            const bar = document.getElementById('top-loader');
+            const spinner = document.getElementById('page-spinner');
+
+            function showLoader() {
+                if (bar) {
+                    bar.style.opacity = '1';
+                    bar.style.width = '75%';
+                }
+                if (spinner) {
+                    spinner.classList.add('show');
+                }
+            }
+
+            function hideLoader() {
+                if (bar) {
+                    bar.style.width = '100%';
+                    setTimeout(() => {
+                        bar.style.opacity = '0';
+                        bar.style.width = '0%';
+                    }, 250);
+                }
+                if (spinner) {
+                    spinner.classList.remove('show');
+                }
+            }
+
+            document.addEventListener('click', (e) => {
+                const link = e.target.closest('a[href]');
+                if (!link) return;
+                const href = link.getAttribute('href');
+                if (!href || href.startsWith('#') || link.target === '_blank' || e.ctrlKey || e.metaKey) return;
+                showLoader();
+            });
+
+            document.addEventListener('submit', () => showLoader());
+            window.addEventListener('pageshow', hideLoader);
+        })();
+    </script>
 </body>
 </html>
