@@ -85,5 +85,6 @@
             </section>
         @endif
     </main>
+    @include('partials.loader')
 </body>
 </html>
