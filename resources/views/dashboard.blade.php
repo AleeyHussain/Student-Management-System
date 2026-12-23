@@ -1,60 +1,65 @@
 <x-layouts::app :title="__('Dashboard')">
-    <div class="flex h-full w-full flex-1 flex-col gap-4 rounded-xl">
-        {{-- Demo Hero Banner --}}
-        <div class="rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-900/70">
+    <div class="space-y-4 rounded bg-[#f4f6f8] p-4 text-[#212529]">
+        {{-- Top Hero Card --}}
+        <div class="rounded border border-[#dee2e6] bg-white p-5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <span class="inline-flex items-center rounded-md bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-600 ring-1 ring-inset ring-emerald-500/20 dark:text-emerald-400">
-                        Interactive Client Demo
+                    <span class="inline-block rounded bg-[#e9ecef] px-2.5 py-0.5 text-xs font-semibold text-[#495057]">
+                        Client Demo
                     </span>
-                    <h1 class="mt-2 text-2xl font-semibold text-neutral-900 dark:text-white">
+                    <h1 class="mt-2 text-2xl font-semibold text-[#212529]">
                         Institutional Student Management System
                     </h1>
-                    <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
-                        Built for your ease—manage students, faculty, batches, and academic workflows in one place.
+                    <p class="mt-1 text-sm text-[#6c757d]">
+                        Built for your ease—manage students, faculty, courses, and batches from one clean admin workspace.
                     </p>
                 </div>
-                <div class="flex items-center gap-3">
-                    <a href="{{ url('/teachers') }}" class="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200">
-                        Explore Teachers
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ url('/courses') }}" class="rounded bg-[#28a745] px-4 py-2 text-sm font-medium text-white hover:bg-[#218838]">
+                        + Manage Courses
                     </a>
-                    <a href="{{ url('/batches') }}" class="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800">
-                        View Batches
+                    <a href="{{ url('/teachers') }}" class="rounded border border-[#ced4da] bg-white px-4 py-2 text-sm font-medium text-[#343a40] hover:bg-[#f8f9fa]">
+                        Teachers
+                    </a>
+                    <a href="{{ url('/batches') }}" class="rounded border border-[#ced4da] bg-white px-4 py-2 text-sm font-medium text-[#343a40] hover:bg-[#f8f9fa]">
+                        Batches
                     </a>
                 </div>
             </div>
         </div>
 
-        {{-- Top 3 Metric Cards --}}
-        <div class="grid auto-rows-min gap-4 md:grid-cols-3">
-            <div class="relative overflow-hidden rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-700 dark:bg-neutral-900/50">
-                <p class="text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Institutes Using</p>
-                <p class="mt-2 text-3xl font-semibold text-neutral-900 dark:text-white">7</p>
-                <p class="mt-1 text-xs text-neutral-500">Multi-campus deployments &amp; active rollouts</p>
+        {{-- 3 Metric Cards --}}
+        <div class="grid gap-4 md:grid-cols-3">
+            <div class="rounded border border-[#dee2e6] border-l-4 border-l-[#2c3b46] bg-white p-5 shadow-sm">
+                <p class="text-xs font-semibold uppercase tracking-wide text-[#6c757d]">Institutes Using</p>
+                <p class="mt-2 text-3xl font-bold text-[#212529]">7</p>
+                <p class="mt-1 text-xs text-[#6c757d]">Active institutional rollouts</p>
             </div>
-            <div class="relative overflow-hidden rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-700 dark:bg-neutral-900/50">
-                <p class="text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Students Managed</p>
-                <p class="mt-2 text-3xl font-semibold text-neutral-900 dark:text-white">3,500+</p>
-                <p class="mt-1 text-xs text-neutral-500">Profiles, enrollment status &amp; academic records</p>
+            <div class="rounded border border-[#dee2e6] border-l-4 border-l-[#28a745] bg-white p-5 shadow-sm">
+                <p class="text-xs font-semibold uppercase tracking-wide text-[#6c757d]">Students Managed</p>
+                <p class="mt-2 text-3xl font-bold text-[#212529]">3,500+</p>
+                <p class="mt-1 text-xs text-[#6c757d]">Enrollment, profiles &amp; records</p>
             </div>
-            <div class="relative overflow-hidden rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-700 dark:bg-neutral-900/50">
-                <p class="text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Teachers Managed</p>
-                <p class="mt-2 text-3xl font-semibold text-neutral-900 dark:text-white">70+</p>
-                <p class="mt-1 text-xs text-neutral-500">Department assignments &amp; faculty directory</p>
+            <div class="rounded border border-[#dee2e6] border-l-4 border-l-[#495057] bg-white p-5 shadow-sm">
+                <p class="text-xs font-semibold uppercase tracking-wide text-[#6c757d]">Teachers Managed</p>
+                <p class="mt-2 text-3xl font-bold text-[#212529]">70+</p>
+                <p class="mt-1 text-xs text-[#6c757d]">Faculty directory &amp; assignments</p>
             </div>
         </div>
 
-        {{-- Bottom Sandbox Overview --}}
-        <div class="relative flex-1 overflow-hidden rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-900/50">
-            <h2 class="text-base font-semibold text-neutral-900 dark:text-white">What Clients Can Test in This Sandbox</h2>
-            <ul class="mt-3 grid gap-2 text-sm text-neutral-600 dark:text-neutral-300 sm:grid-cols-2">
-                <li>• Role-based admin navigation &amp; clean UI</li>
-                <li>• Faculty &amp; teacher directory management</li>
-                <li>• Batch &amp; academic group organization</li>
-                <li>• Ready for custom ERP, LMS &amp; attendance modules</li>
-            </ul>
-            <p class="mt-5 border-t border-neutral-200 pt-4 text-xs text-neutral-500 dark:border-neutral-800">
-                Interactive demo environment on Render—sandbox preview for client evaluation; custom branding and hosting available on request.
+        {{-- Demo Overview Panel --}}
+        <div class="rounded border border-[#dee2e6] bg-white p-5 shadow-sm">
+            <h2 class="border-b border-[#e9ecef] pb-3 text-lg font-semibold text-[#212529]">
+                Demo Overview &amp; Modules
+            </h2>
+            <div class="mt-4 grid gap-3 text-sm text-[#495057] md:grid-cols-2">
+                <div>• Student admissions, lists &amp; enrollment tracking</div>
+                <div>• Faculty &amp; teacher directory management</div>
+                <div>• Course syllabi, durations &amp; batch scheduling</div>
+                <div>• Ready for custom branding &amp; institutional hosting</div>
+            </div>
+            <p class="mt-5 border-t border-[#e9ecef] pt-3 text-xs text-[#6c757d]">
+                Client evaluation build on [Render](https://student-management-system-1-fzi2.onrender.com/)—sample sandbox figures shown for demonstration.
             </p>
         </div>
     </div>
