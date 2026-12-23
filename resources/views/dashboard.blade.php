@@ -11,10 +11,10 @@
         {{-- Top Navigation Bar --}}
         <div class="flex flex-wrap items-center justify-between gap-3 rounded border border-[#dee2e6] bg-white px-5 py-3 shadow-sm">
             <div class="flex items-center gap-3">
-                <a href="{{ url('/dashboard') }}"
-                   class="inline-flex items-center rounded bg-[#2c3b46] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1f2a32]">
-                    &larr; Dashboard
-                </a>
+                <a href="{{ url('/') }}"
+   class="inline-flex items-center rounded bg-[#2c3b46] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1f2a32]">
+    &larr; Home
+</a>
                 <span class="text-sm font-medium text-[#495057]">Client Demo Overview</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
