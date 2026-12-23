@@ -14,7 +14,7 @@ COPY --from=vendor /app/vendor ./vendor
 RUN npm run build
 
 # Stage 3: Final PHP runtime container
-FROM php:8.3-cli
+FROM php:8.4-cli
 WORKDIR /app
 
 # Install system dependencies & PHP extensions needed for Laravel
