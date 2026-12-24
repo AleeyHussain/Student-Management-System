@@ -13,7 +13,7 @@ class Course extends Model
 
     protected $table = 'courses';
     protected $primaryKey = 'id';
-    protected $fillable = ['name', 'syllabus', 'duration'];
+    protected $fillable = ['name', 'syllabus', 'duration', 'fee'];
 
 
     public function duration()

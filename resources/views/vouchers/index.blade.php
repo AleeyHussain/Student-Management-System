@@ -15,8 +15,28 @@
         <div class="col-md-2"><label>Amount</label><input type="number" name="amount" class="form-control" required></div>
         <div class="col-md-2"><label>Due date</label><input type="date" name="due_date" class="form-control" required></div>
         <div class="col-md-2"><label>Late fine</label><input type="number" name="late_fine" value="0" class="form-control" required></div>
-        <div class="col-md-1 d-flex align-items-end"><button class="btn btn-success">Create</button></div>
     </div>
+    <div class="form-row mt-2">
+        <div class="col-md-3"><label>Course</label><select name="course" class="custom-select">
+            <option value="">None</option>
+            @foreach($courses as $c)<option>{{ $c->name }}</option>@endforeach
+        </select></div>
+        @foreach(['student_name' => 'Name on voucher (optional)', 'father_name' => 'Father name', 'roll_no' => 'Roll no.'] as $field => $label)
+            <div class="col-md-3"><label>{{ $label }}</label><input name="{{ $field }}" class="form-control"></div>
+        @endforeach
+        <div class="col-md-3"><label>Other charges</label><input type="number" name="other_charges" min="0" class="form-control"></div>
+        <div class="col-md-3"><label>Discount</label><input type="number" name="discount" min="0" class="form-control"></div>
+        <div class="col-md-6"><label>Note</label><input name="note" class="form-control" maxlength="150"></div>
+    </div>
+    <button class="btn btn-success mt-3 align-self-start">Create voucher</button>
+</form>
+@endif
+@if(Auth::user()->role !== 'teacher' && $courses->isNotEmpty())
+<form method="POST" action="{{ route('course.fee') }}" class="input-group mb-3">
+    @csrf
+    <select name="course_id" class="custom-select">@foreach($courses as $c)<option value="{{ $c->id }}">{{ $c->name }} (Rs {{ number_format($c->fee) }})</option>@endforeach</select>
+    <input type="number" name="fee" min="0" class="form-control" placeholder="Fee students will pay" required>
+    <div class="input-group-append"><button class="btn btn-outline-success">Set course fee</button></div>
 </form>
 @endif
 <div class="table-responsive bg-white">

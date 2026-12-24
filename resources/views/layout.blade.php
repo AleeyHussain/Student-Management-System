@@ -65,12 +65,12 @@
 
         .app-nav .nav-link .fa { margin-right: 7px; }
 
-        .app-nav .nav-link:hover {
+        .app-nav .navbar-nav .nav-link:hover {
             background: rgba(255, 255, 255, .1);
             color: #fff;
         }
 
-        .app-nav .nav-link.active {
+        .app-nav .navbar-nav .nav-link.active {
             background: var(--chalk);
             color: var(--board);
             font-weight: 600;

@@ -24,6 +24,8 @@ Route::view('/demo/teacher', 'demo.show', ['role' => 'teacher'])->name('demo.tea
 Route::view('/demo/student', 'demo.show', ['role' => 'student'])->name('demo.student');
 
 
+Route::post('/demo/voucher', [VoucherController::class, 'trial'])->middleware('throttle:10,1')->name('demo.voucher');
+
 // --- PROTECTED ROUTES (Must be logged in) ---
 Route::middleware(['auth'])->group(function () {
 
@@ -65,9 +67,11 @@ Route::middleware(['auth'])->group(function () {
     // FEES
     Route::get('/vouchers/{voucher}/pdf', [VoucherController::class, 'download'])->name('vouchers.pdf');
     Route::get('/my-vouchers', [VoucherController::class, 'mine'])->middleware('role:student');
+    Route::post('/my-vouchers', [VoucherController::class, 'choose'])->middleware('role:student')->name('vouchers.choose');
     Route::middleware(['role:admin'])->group(function () {
         Route::post('/vouchers', [VoucherController::class, 'store'])->name('vouchers.store');
         Route::post('/vouchers/{voucher}/paid', [VoucherController::class, 'paid'])->name('vouchers.paid');
+        Route::post('/course-fee', [VoucherController::class, 'courseFee'])->name('course.fee');
         Route::get('/voucher-design', [VoucherController::class, 'design']);
         Route::post('/voucher-design', [VoucherController::class, 'save'])->name('design.save');
         Route::post('/voucher-design/preview', [VoucherController::class, 'preview'])->name('design.preview');
@@ -80,16 +84,26 @@ Route::middleware(['auth'])->group(function () {
         });
         Route::post('/schools', function (\Illuminate\Http\Request $request) {
             $data = $request->validate([
-                'school' => 'required|string|max:255', 'name' => 'required|string|max:255',
+                'school' => 'required|string|max:100', 'abbreviation' => [\Illuminate\Validation\Rule::requiredIf(mb_strlen((string) $request->school) > 30), 'nullable', 'string', 'max:12'], 'name' => 'required|string|max:255',
                 'email' => 'required|email|unique:users', 'password' => 'required|min:8',
             ]);
             $school = \App\Models\School::firstOrCreate(['name' => $data['school']]);
+            if (!empty($data['abbreviation'])) {
+                $school->update(['abbreviation' => $data['abbreviation']]);
+            }
             (new \App\Models\User)->forceFill([
                 'name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'],
                 'role' => 'admin', 'school_id' => $school->id,
             ])->save();
             return back()->with('success', 'School admin added.');
         })->name('schools.store');
+        Route::post('/schools/{school}', function (\Illuminate\Http\Request $request, \App\Models\School $school) {
+            $school->update($request->validate([
+                'name' => 'required|string|max:100|unique:schools,name,' . $school->id,
+                'abbreviation' => [\Illuminate\Validation\Rule::requiredIf(mb_strlen((string) $request->name) > 30), 'nullable', 'string', 'max:12'],
+            ]));
+            return back()->with('success', 'School updated.');
+        })->name('schools.update');
     });
 
     // 3. DASHBOARD (Optional fallback)

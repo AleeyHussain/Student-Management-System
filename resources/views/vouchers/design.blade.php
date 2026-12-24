@@ -45,6 +45,12 @@
             @endforeach
         </div>
 
+        <div class="form-row mb-2">
+            @foreach(['sample_name' => 'Preview: student name', 'sample_father' => 'Father name', 'sample_course' => 'Course'] as $field => $label)
+                <div class="col-4"><label>{{ $label }}</label><input name="{{ $field }}" class="form-control"></div>
+            @endforeach
+        </div>
+
         <label>Logo (PNG or JPG, up to 300 KB)</label>
         <input type="file" name="logo_file" accept="image/png,image/jpeg" class="form-control-file mb-1">
         @if($template->logo)<label><input type="checkbox" name="remove_logo" value="1"> Remove saved logo</label>@endif
