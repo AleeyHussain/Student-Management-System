@@ -24,7 +24,7 @@ class CourseController extends Controller
      */
     public function create(): View
     {
-        return view('courses.create');
+        return view('courses.create', ['teachers' => \App\Models\Teacher::orderBy('name')->get()]);
     }
 
     /**
@@ -32,7 +32,10 @@ class CourseController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate(['fee' => 'required|integer|min:1']);
+        $request->validate(['fee' => 'required|integer|min:1', 'teacher_id' => 'nullable|integer']);
+        if ($request->filled('teacher_id')) {
+            \App\Models\Teacher::findOrFail($request->teacher_id);
+        }
         $input = $request->all();
         Course::create($input);
         return redirect('courses')->with('flash_message', 'Course Added!');
@@ -53,7 +56,7 @@ class CourseController extends Controller
     public function edit(string $id): View
     {
         $courses = Course::find($id);
-        return view('courses.edit')->with('courses', $courses);
+        return view('courses.edit', ['courses' => $courses, 'teachers' => \App\Models\Teacher::orderBy('name')->get()]);
     }
 
     /**
@@ -63,7 +66,10 @@ class CourseController extends Controller
     {
         $courses = Course::findOrFail($id);
 
-        $request->validate(['fee' => 'required|integer|min:1']);
+        $request->validate(['fee' => 'required|integer|min:1', 'teacher_id' => 'nullable|integer']);
+        if ($request->filled('teacher_id')) {
+            \App\Models\Teacher::findOrFail($request->teacher_id);
+        }
         $input = $request->all();
         $courses->update($input);
 

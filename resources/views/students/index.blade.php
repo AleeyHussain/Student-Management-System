@@ -1,6 +1,7 @@
 @extends('layout')
 
 @section('content')
+@include('partials.import', ['type' => 'students'])
 <div class="container-fluid p-0">
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white py-3">

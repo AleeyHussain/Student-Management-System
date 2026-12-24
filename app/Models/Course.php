@@ -13,7 +13,12 @@ class Course extends Model
 
     protected $table = 'courses';
     protected $primaryKey = 'id';
-    protected $fillable = ['name', 'syllabus', 'duration', 'fee'];
+    protected $fillable = ['name', 'syllabus', 'duration', 'fee', 'teacher_id'];
+
+    public function teacher()
+    {
+        return $this->belongsTo(Teacher::class);
+    }
 
 
     public function duration()

@@ -18,6 +18,11 @@
         <label>Fee (Rs)</label>
         <input type="number" name="fee" min="1" value="{{ old('fee', $courses->fee) }}" class="form-control" required><br>
         @error('fee')<div class="text-danger">{{ $message }}</div>@enderror
+        <label>Teacher</label>
+        <select name="teacher_id" class="custom-select mb-3">
+            <option value="">Not assigned</option>
+            @foreach($teachers as $t)<option value="{{ $t->id }}" @if(old('teacher_id', $courses->teacher_id) == $t->id) selected @endif>{{ $t->name }}</option>@endforeach
+        </select>
         <input type="submit" value="Update" class="btn btn-success"></br>
     </form>
    

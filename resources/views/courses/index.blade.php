@@ -19,6 +19,7 @@
                             <th>Name</th>
                             <th>Syllabus</th>
                             <th>Duration</th>
+                            <th>Teacher</th>
                             <th class="text-center">Actions</th>
                         </tr>
                     </thead>
@@ -29,6 +30,7 @@
                             <td>{{ $item->name }}</td>
                             <td>{{ $item->syllabus }}</td>
                             <td>{{ $item->duration() }}</td>
+                            <td>{{ $item->teacher?->name ?? 'Not assigned' }}</td>
                           <td class="text-center">
     <!-- VIEW: Visible to Everyone -->
     <a href="{{ url('/courses/' . $item->id) }}" class="btn btn-info btn-sm shadow-sm">

@@ -43,6 +43,13 @@ Route::middleware(['auth'])->group(function () {
             $user = (new \App\Models\User)->forceFill($registrationRequest->only('name', 'email', 'role', 'school_id') + ['password' => $registrationRequest->password]);
             $user->save();
 
+            if ($user->role === 'teacher') {
+                $exists = \App\Models\Teacher::where('school_id', $user->school_id)->where('mobile', $registrationRequest->phone)->where('name', $user->name)->exists();
+                if (!$exists) {
+                    (new \App\Models\Teacher)->forceFill(['name' => $user->name, 'mobile' => $registrationRequest->phone, 'address' => '-', 'school_id' => $user->school_id])->save();
+                }
+            }
+
             if ($user->role === 'student') {
                 // Link an existing record with the same mobile, else create one
                 $student = \App\Models\Student::where('school_id', $user->school_id)->whereNull('user_id')->where('mobile', $registrationRequest->phone)->first()
@@ -58,6 +65,8 @@ Route::middleware(['auth'])->group(function () {
 
     // 2. TEACHERS (admins pass automatically)
     Route::middleware(['role:teacher'])->group(function () {
+        Route::get('/import/{type}/template', [\App\Http\Controllers\ImportController::class, 'template'])->name('import.template');
+        Route::post('/import/{type}', [\App\Http\Controllers\ImportController::class, 'store'])->name('import.store');
         Route::resource("/students", StudentController::class);
         Route::resource("/enrollments", EnrollmentController::class);
         Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
