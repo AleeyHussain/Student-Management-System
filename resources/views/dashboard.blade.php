@@ -26,7 +26,7 @@
             <a href="{{ url('/') }}" class="text-lg font-bold">Student Management</a>
             <div class="flex flex-wrap items-center gap-2 text-sm">
                 @if($isAdmin)
-                    @foreach(['students', 'teachers', 'courses', 'batches', 'enrollments', 'vouchers', 'voucher-design', 'registration-requests'] as $path)
+                    @foreach(['registration-requests', 'courses', 'batches', 'students', 'enrollments', 'vouchers', 'voucher-design', 'teachers'] as $path)
                         <a href="{{ url($path) }}" class="rounded-full px-3 py-1.5 hover:bg-white/10">{{ ucfirst(str_replace('-', ' ', $path)) }}</a>
                     @endforeach
                 @endif
@@ -41,6 +41,7 @@
     </nav>
 
     <main class="mx-auto max-w-6xl space-y-5 p-6">
+        @include('partials.page-guide')
         <section class="rounded-2xl bg-white p-6 shadow-sm">
             <h1 class="text-2xl font-bold">Welcome back{{ $user ? ', '.$user->name : '' }}</h1>
             <p class="mt-1 text-sm text-gray-500">{{ now()->format('l, j F Y') }}</p>
