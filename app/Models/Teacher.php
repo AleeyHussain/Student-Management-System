@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Teacher extends Model
 {
+    use \App\Models\Concerns\BelongsToSchool;
+
     use HasFactory;
 
     protected $table = 'teachers';

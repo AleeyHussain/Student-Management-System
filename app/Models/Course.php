@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Course extends Model
 {
+    use \App\Models\Concerns\BelongsToSchool;
+
     use HasFactory;
 
     protected $table = 'courses';

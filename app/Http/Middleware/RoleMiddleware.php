@@ -20,7 +20,8 @@ class RoleMiddleware
     }
 
     // ADMIN BYPASS: Allow admin to see everything
-    if ($request->user()->role === 'admin') {
+    if (in_array($request->user()->role, ['admin', 'super_admin'])
+        && ($role !== 'super_admin' || $request->user()->role === 'super_admin')) {
         return $next($request);
     }
 

@@ -7,6 +7,7 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\BatchController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\CustomAuthController;
+use App\Http\Controllers\VoucherController;
 
 // --- PUBLIC ROUTES ---
 Route::get('/', function () { return view('layout'); });
@@ -37,20 +38,59 @@ Route::middleware(['auth'])->group(function () {
         })->name('requests');
 
         Route::post('/registration-requests/{registrationRequest}/approve', function (\App\Models\RegistrationRequest $registrationRequest) {
-            \App\Models\User::create($registrationRequest->only('name', 'email', 'role') + ['password' => $registrationRequest->password]);
+            $user = (new \App\Models\User)->forceFill($registrationRequest->only('name', 'email', 'role', 'school_id') + ['password' => $registrationRequest->password]);
+            $user->save();
+
+            if ($user->role === 'student') {
+                // Link an existing record with the same mobile, else create one
+                $student = \App\Models\Student::where('school_id', $user->school_id)->whereNull('user_id')->where('mobile', $registrationRequest->phone)->first()
+                    ?? (new \App\Models\Student)->forceFill(['name' => $user->name, 'mobile' => $registrationRequest->phone, 'address' => '-', 'school_id' => $user->school_id]);
+                $student->forceFill(['user_id' => $user->id])->save();
+            }
+
             $registrationRequest->delete();
 
             return back()->with('success', 'Account approved.');
         })->name('requests.approve');
     });
 
-    // 2. TEACHER & STUDENT ACCESS (Fixes your 403 error)
-    // We remove the specific 'role:teacher' check here so students can also enter.
-    // Your Middleware already lets Admins in automatically.
-    Route::resource("/students", StudentController::class);
-    Route::resource("/enrollments", EnrollmentController::class);
-    Route::resource("/courses", CourseController::class);
+    // 2. TEACHERS (admins pass automatically)
+    Route::middleware(['role:teacher'])->group(function () {
+        Route::resource("/students", StudentController::class);
+        Route::resource("/enrollments", EnrollmentController::class);
+        Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
+    });
 
+    // FEES
+    Route::get('/vouchers/{voucher}/pdf', [VoucherController::class, 'download'])->name('vouchers.pdf');
+    Route::get('/my-vouchers', [VoucherController::class, 'mine'])->middleware('role:student');
+    Route::middleware(['role:admin'])->group(function () {
+        Route::get('/vouchers', [VoucherController::class, 'index']);
+        Route::post('/vouchers', [VoucherController::class, 'store'])->name('vouchers.store');
+        Route::post('/vouchers/{voucher}/paid', [VoucherController::class, 'paid'])->name('vouchers.paid');
+        Route::get('/voucher-design', [VoucherController::class, 'design']);
+        Route::post('/voucher-design', [VoucherController::class, 'save'])->name('design.save');
+        Route::post('/voucher-design/preview', [VoucherController::class, 'preview'])->name('design.preview');
+    });
+
+    // SUPER ADMIN
+    Route::middleware(['role:super_admin'])->group(function () {
+        Route::get('/schools', function () {
+            return view('admin.schools', ['schools' => \App\Models\School::orderBy('name')->get()]);
+        });
+        Route::post('/schools', function (\Illuminate\Http\Request $request) {
+            $data = $request->validate([
+                'school' => 'required|string|max:255', 'name' => 'required|string|max:255',
+                'email' => 'required|email|unique:users', 'password' => 'required|min:8',
+            ]);
+            $school = \App\Models\School::firstOrCreate(['name' => $data['school']]);
+            (new \App\Models\User)->forceFill([
+                'name' => $data['name'], 'email' => $data['email'], 'password' => $data['password'],
+                'role' => 'admin', 'school_id' => $school->id,
+            ])->save();
+            return back()->with('success', 'School admin added.');
+        })->name('schools.store');
+    });
 
     // 3. DASHBOARD (Optional fallback)
     Route::get('/dashboard', function () {

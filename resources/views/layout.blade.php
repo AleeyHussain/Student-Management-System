@@ -186,13 +186,17 @@
 
         // [label, path, icon, visible?]
         $links = [
-            ['Home',      'dashboard',   'home',        true],
-            ['Requests',  'registration-requests', 'envelope', $role === 'admin'],
-            ['Teachers',  'teachers',    'user',        $role === 'admin'],
-            ['Batches',   'batches',     'calendar',    $role === 'admin'],
-            ['Courses',   'courses',     'book',        in_array($role, ['admin', 'teacher'])],
-            ['Students',  'students',    'users',       Auth::check()],
-            ['Enrolment', 'enrollments', 'pencil-square-o', Auth::check()],
+            ['Home',        'dashboard',             'home',     true],
+            ['Schools',     'schools',               'building', $role === 'super_admin'],
+            ['Requests',    'registration-requests', 'envelope', $role === 'admin'],
+            ['Teachers',    'teachers',              'user',     $role === 'admin'],
+            ['Batches',     'batches',               'calendar', $role === 'admin'],
+            ['Courses',     'courses',               'book',     in_array($role, ['admin', 'teacher'])],
+            ['Students',    'students',              'users',    in_array($role, ['admin', 'teacher'])],
+            ['Enrolment',   'enrollments',           'pencil-square-o', in_array($role, ['admin', 'teacher'])],
+            ['Vouchers',    'vouchers',              'money',    $role === 'admin'],
+            ['My vouchers', 'my-vouchers',           'money',    $role === 'student'],
+            ['Voucher design', 'voucher-design',     'paint-brush', in_array($role, ['admin', 'super_admin'])],
         ];
     @endphp
 

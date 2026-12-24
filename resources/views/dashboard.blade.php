@@ -26,8 +26,8 @@
             <a href="{{ url('/') }}" class="text-lg font-bold">Student Management</a>
             <div class="flex flex-wrap items-center gap-2 text-sm">
                 @if($isAdmin)
-                    @foreach(['students', 'teachers', 'courses', 'batches', 'enrollments'] as $path)
-                        <a href="{{ url($path) }}" class="rounded-full px-3 py-1.5 hover:bg-white/10">{{ ucfirst($path) }}</a>
+                    @foreach(['students', 'teachers', 'courses', 'batches', 'enrollments', 'vouchers', 'voucher-design', 'registration-requests'] as $path)
+                        <a href="{{ url($path) }}" class="rounded-full px-3 py-1.5 hover:bg-white/10">{{ ucfirst(str_replace('-', ' ', $path)) }}</a>
                     @endforeach
                 @endif
                 @auth

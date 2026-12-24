@@ -36,13 +36,15 @@ class CustomAuthController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users|unique:registration_requests',
             'phone' => 'required|string|max:20',
-            'school' => ['required', Rule::in(config('demo.schools'))],
+            'school' => ['required', 'exists:schools,name'],
             'role' => 'required|in:teacher,student',
             'password' => 'required|min:8|confirmed',
         ]);
 
         $data['password'] = Hash::make($data['password']);
-        RegistrationRequest::create($data);
+        (new RegistrationRequest($data))
+            ->forceFill(['school_id' => \App\Models\School::where('name', $data['school'])->value('id')])
+            ->save();
 
         return redirect('/register')->with('success', 'Your details have been sent to the admin. You can log in once your account is approved.');
     }
@@ -57,33 +59,15 @@ class CustomAuthController extends Controller
             'password' => 'required',
         ]);
 
-        // 1. Logic for Specific Admin Login
-        if ($credentials['email'] === 'admin@gmail.com' && $credentials['password'] === '12345678') {
-            // Find the admin user record in the database
-            $adminUser = User::where('email', 'admin@gmail.com')->where('role', 'admin')->first();
-
-            if ($adminUser) {
-                Auth::login($adminUser);
-                $request->session()->regenerate();
-                return redirect('/batches');
-            }
-        }
-
-        // 2. Standard Login for Teachers and Students
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            $role = Auth::user()->role;
-            
-            if ($role == 'admin') {
-                return redirect('/batches');
-            }
-            
-            if ($role == 'teacher') {
-                return redirect('/students');
-            }
-
-            return redirect('/students');
+            return redirect(match (Auth::user()->role) {
+                'super_admin' => '/schools',
+                'student' => '/my-vouchers',
+                'teacher' => '/students',
+                default => '/dashboard',
+            });
         }
 
         return back()->withErrors(['email' => 'Invalid Credentials']);

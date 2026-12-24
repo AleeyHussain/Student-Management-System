@@ -3,6 +3,7 @@ FROM composer:2 AS vendor
 WORKDIR /app
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --prefer-dist --optimize-autoloader
+RUN composer require mpdf/mpdf:^8.2 --no-scripts --update-no-dev --ignore-platform-reqs
 
 # Stage 2: Build Vite assets (CSS/JS) with access to vendor/
 FROM node:20 AS assets
@@ -29,11 +30,11 @@ COPY --from=vendor /app/vendor ./vendor
 COPY --from=assets /app/public/build ./public/build
 
 # Ensure Laravel storage & cache are writable
-RUN chmod -R 775 storage bootstrap/cache
+RUN mkdir -p storage/app/mpdf && chmod -R 775 storage bootstrap/cache
 
 # Create SQLite database file and make it writable
 RUN mkdir -p database && touch database/database.sqlite && chmod -R 775 database
 
 EXPOSE 10000
 
-CMD php artisan config:clear && php artisan migrate --force && php artisan tinker --execute="App\Models\User::firstOrCreate(['email' => 'admin@admin.com'], ['name' => 'Admin', 'password' => bcrypt('password123'), 'role' => 'admin']);" && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}
+CMD php artisan config:clear && php artisan migrate --force && php artisan app:super-admin && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}
