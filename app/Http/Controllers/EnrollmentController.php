@@ -26,24 +26,16 @@ class EnrollmentController extends Controller
      */
     public function create(): View
     {
-        $batches = Batch::pluck('name', 'id'); // Fetches [id => name]
-        $students = Student::pluck('name', 'id'); // Fetches [id => name]
-        return view('enrollments.create', compact('batches', 'students'));
+        return view('enrollments.create', $this->options());
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request): RedirectResponse
     {
-        $input = $request->all();
-        Enrollment::create($input);
+        Enrollment::create($this->data($request));
+
         return redirect('enrollments')->with('flash_message', 'Enrollment Added!');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id): View
     {
         $enrollments = Enrollment::find($id);
@@ -55,26 +47,45 @@ class EnrollmentController extends Controller
      */
     public function edit(string $id): View
     {
-        $enrollments = Enrollment::find($id);
-        return view('enrollments.edit')->with('enrollments', $enrollments);
+        return view('enrollments.edit', ['enrollment' => Enrollment::findOrFail($id)] + $this->options());
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $id): RedirectResponse
     {
-        $enrollments = Enrollment::findOrFail($id);
-
-        $input = $request->all();
-        $enrollments->update($input);
+        Enrollment::findOrFail($id)->update($this->data($request));
 
         return redirect('enrollments')->with('flash_message', 'Enrollment Updated!');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    private function options(): array
+    {
+        return ['batches' => Batch::with('course')->get(), 'students' => Student::orderBy('name')->get()];
+    }
+
+    // The fee is worked out here from the course, never trusted from the form
+    private function data(Request $request): array
+    {
+        $data = $request->validate([
+            'enroll_no' => 'required|string|max:50',
+            'batch_id' => 'required|integer',
+            'student_id' => 'required|integer',
+            'join_date' => 'required|date',
+            'discount' => 'nullable|integer|min:0',
+        ]);
+
+        Student::findOrFail($data['student_id']); // only this school's records
+        $fee = (int) Batch::with('course')->findOrFail($data['batch_id'])->course?->fee;
+        $discount = (int) ($data['discount'] ?? 0);
+
+        if ($fee === 0 || $discount > $fee) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'discount' => $fee === 0 ? 'Set a fee on this course first.' : 'Discount cannot be more than the course fee.',
+            ]);
+        }
+
+        return ['discount' => $discount, 'fee' => $fee - $discount] + $data;
+    }
+
     public function destroy(string $id): RedirectResponse
     {
         Enrollment::destroy($id);

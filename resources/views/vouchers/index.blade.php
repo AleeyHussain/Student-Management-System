@@ -12,7 +12,7 @@
             @foreach($students as $s)<option value="{{ $s->id }}">{{ $s->name }}</option>@endforeach
         </select></div>
         <div class="col-md-2"><label>Month</label><input type="month" name="month" class="form-control" required></div>
-        <div class="col-md-2"><label>Amount</label><input type="number" name="amount" class="form-control" required></div>
+        <div class="col-md-2"><label>Amount</label><input type="number" name="amount" class="form-control" placeholder="From enrolment"></div>
         <div class="col-md-2"><label>Due date</label><input type="date" name="due_date" class="form-control" required></div>
         <div class="col-md-2"><label>Late fine</label><input type="number" name="late_fine" value="0" class="form-control" required></div>
     </div>

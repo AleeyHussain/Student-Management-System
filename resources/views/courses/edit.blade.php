@@ -15,6 +15,9 @@
         <input type="text" name="syllabus" id="syllabus" value="{{$courses->syllabus}}" class="form-control"></br>
         <label>Duration</label></br>
         <input type="text" name="duration" id="duration" value="{{$courses->duration}}" class="form-control"></br>
+        <label>Fee (Rs)</label>
+        <input type="number" name="fee" min="1" value="{{ old('fee', $courses->fee) }}" class="form-control" required><br>
+        @error('fee')<div class="text-danger">{{ $message }}</div>@enderror
         <input type="submit" value="Update" class="btn btn-success"></br>
     </form>
    

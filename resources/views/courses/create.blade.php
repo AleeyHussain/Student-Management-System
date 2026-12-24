@@ -18,7 +18,10 @@
     <label>Duration</label><br/>
     <input type="text" name="duration" id="duration" class="form-control"><br/>
     
-    <input type="submit" value="Save" class="btn btn-success"><br/>
+    <label>Fee (Rs)</label>
+        <input type="number" name="fee" min="1" value="{{ old('fee') }}" class="form-control" required><br>
+        @error('fee')<div class="text-danger">{{ $message }}</div>@enderror
+        <input type="submit" value="Save" class="btn btn-success"><br/>
 </form>
 
    

@@ -32,6 +32,7 @@ class CourseController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $request->validate(['fee' => 'required|integer|min:1']);
         $input = $request->all();
         Course::create($input);
         return redirect('courses')->with('flash_message', 'Course Added!');
@@ -62,6 +63,7 @@ class CourseController extends Controller
     {
         $courses = Course::findOrFail($id);
 
+        $request->validate(['fee' => 'required|integer|min:1']);
         $input = $request->all();
         $courses->update($input);
 

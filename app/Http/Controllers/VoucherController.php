@@ -23,15 +23,19 @@ class VoucherController extends Controller
         $data = $request->validate([
             'student_id' => 'required',
             'month' => 'required|date_format:Y-m',
-            'amount' => 'required|integer|min:1',
+            'amount' => 'nullable|integer|min:1',
             'due_date' => 'required|date',
             'late_fine' => 'required|integer|min:0',
             'student_name' => 'nullable|string|max:100', 'father_name' => 'nullable|string|max:100',
             'roll_no' => 'nullable|string|max:30', 'course' => 'nullable|string|max:100', 'note' => 'nullable|string|max:150',
-            'other_charges' => 'nullable|integer|min:0', 'discount' => 'nullable|integer|min:0|lte:amount',
+            'other_charges' => 'nullable|integer|min:0', 'discount' => 'nullable|integer|min:0',
         ]);
         $data['other_charges'] ??= 0;
         $data['discount'] ??= 0;
+
+        if (!empty($data['amount']) && $data['discount'] > $data['amount']) {
+            return back()->withErrors('Discount cannot be more than the amount.');
+        }
 
         // Personal details make no sense when generating for everyone
         if ($data['student_id'] === 'all') {
@@ -41,11 +45,25 @@ class VoucherController extends Controller
         // Both queries are limited to this school by the global scope
         $students = $data['student_id'] === 'all' ? Student::all() : collect([Student::findOrFail($data['student_id'])]);
 
+        $created = 0;
         foreach ($students as $student) {
-            Voucher::firstOrCreate(['student_id' => $student->id, 'month' => $data['month'], 'course' => $data['course'] ?? null], $data);
+            $values = $data;
+
+            if (empty($data['amount'])) {
+                $enrolment = \App\Models\Enrollment::with('batch.course')->where('student_id', $student->id)->latest()->first();
+                if (!$enrolment) {
+                    continue;
+                }
+                $values['discount'] = (int) $enrolment->discount;
+                $values['amount'] = (int) $enrolment->fee + $values['discount'];
+                $values['course'] = $enrolment->batch?->course?->name;
+            }
+
+            $voucher = Voucher::firstOrCreate(['student_id' => $student->id, 'month' => $data['month'], 'course' => $values['course'] ?? null], $values);
+            $created += (int) $voucher->wasRecentlyCreated;
         }
 
-        return back()->with('success', 'Vouchers generated.');
+        return back()->with('success', "$created voucher(s) created.");
     }
 
     public function courseFee(Request $request)

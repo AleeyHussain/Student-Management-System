@@ -20,6 +20,7 @@
                             <th>Batch</th>
                             <th>Student</th>
                             <th>Join Date</th>
+                            <th>Discount</th>
                             <th>Fee</th>
                             <th class="text-center">Actions</th>
                         </tr>
@@ -29,9 +30,10 @@
                         <tr>
                             <td>{{ $loop->iteration }}</td>
                             <td>{{ $item->enroll_no }}</td>
-                            <td>{{ $item->batch->name }}</td>
-                            <td>{{ $item->student->name }}</td>
+                            <td>{{ $item->batch?->name }}</td>
+                            <td>{{ $item->student?->name }}</td>
                             <td>{{ $item->join_date }}</td>
+                            <td>{{ $item->discount }}</td>
                             <td>{{ $item->fee }}</td>
                             <td class="text-center">
                                 <!-- VIEW -->
