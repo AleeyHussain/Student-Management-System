@@ -3,6 +3,7 @@
 <h2 class="h4">Fee vouchers</h2>
 @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
 @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
+@if(Auth::user()->role !== 'teacher')
 <form method="POST" action="{{ route('vouchers.store') }}" class="card card-body mb-3">
     @csrf
     <div class="form-row">
@@ -17,6 +18,7 @@
         <div class="col-md-1 d-flex align-items-end"><button class="btn btn-success">Create</button></div>
     </div>
 </form>
+@endif
 <div class="table-responsive bg-white">
 <table class="table">
     <tr><th>Student</th><th>Month</th><th>Amount</th><th>Status</th><th></th></tr>
@@ -25,7 +27,7 @@
             <td>{{ $v->student?->name }}</td><td>{{ $v->month }}</td><td>{{ number_format($v->amount) }}</td><td>{{ ucfirst($v->status) }}</td>
             <td class="d-flex">
                 <a href="{{ route('vouchers.pdf', $v) }}" target="_blank" class="btn btn-sm btn-outline-secondary mr-2">PDF</a>
-                @if($v->status === 'unpaid')
+                @if($v->status === 'unpaid' && Auth::user()->role !== 'teacher')
                     <form method="POST" action="{{ route('vouchers.paid', $v) }}">@csrf<button class="btn btn-sm btn-success">Mark paid</button></form>
                 @endif
             </td>

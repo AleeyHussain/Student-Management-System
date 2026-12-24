@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\{School, Student, Voucher, VoucherTemplate};
+use App\Support\VoucherPdf;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -51,7 +52,7 @@ class VoucherController extends Controller
     public function download(Voucher $voucher)
     {
         $user = auth()->user();
-        abort_unless(in_array($user->role, ['admin', 'super_admin']) || $voucher->student?->user_id === $user->id, 403);
+        abort_unless(in_array($user->role, ['admin', 'teacher', 'super_admin']) || $voucher->student?->user_id === $user->id, 403);
 
         return $this->pdf($voucher, VoucherTemplate::for($voucher->school_id), School::find($voucher->school_id));
     }
@@ -62,22 +63,25 @@ class VoucherController extends Controller
         return view('vouchers.design', [
             'template' => VoucherTemplate::for($schoolId),
             'schoolId' => $schoolId,
-            'schools' => auth()->user()->role === 'super_admin' ? School::orderBy('name')->get() : collect(),
+            'schools' => auth()->user()->role === 'super_admin' ? School::all()->sortBy('name', SORT_NATURAL) : collect(),
         ]);
     }
 
     public function save(Request $request)
     {
-        VoucherTemplate::updateOrCreate(['school_id' => $this->schoolId($request)], $this->rules($request));
+        $schoolId = $this->schoolId($request);
+        VoucherTemplate::updateOrCreate(['school_id' => $schoolId], $this->design_data($request, $schoolId));
+
         return back()->with('success', 'Design saved.');
     }
 
     public function preview(Request $request)
     {
-        $sample = new Voucher(['month' => now()->format('Y-m'), 'amount' => 5000, 'due_date' => now()->addDays(10), 'late_fine' => 200]);
+        $schoolId = $this->schoolId($request);
+        $sample = new Voucher(['month' => now()->format('Y-m'), 'amount' => 5000, 'due_date' => now()->addDays(10), 'late_fine' => 200, 'status' => 'unpaid']);
         $sample->setRelation('student', new Student(['name' => 'Sample Student']));
 
-        return $this->pdf($sample, new VoucherTemplate($this->rules($request)), School::find($this->schoolId($request)));
+        return $this->pdf($sample, new VoucherTemplate($this->design_data($request, $schoolId)), School::find($schoolId));
     }
 
     // School admins can only touch their own design; null means the default
@@ -87,21 +91,45 @@ class VoucherController extends Controller
         return $user->role === 'super_admin' ? ($request->integer('school') ?: null) : $user->school_id;
     }
 
-    private function rules(Request $request): array
+    private function design_data(Request $request, ?int $schoolId): array
     {
-        $rules = ['bank_details' => 'nullable|string|max:500', 'footer' => 'nullable|string|max:200'];
-        foreach (['color' => 'colors', 'font' => 'fonts', 'size' => 'sizes', 'layout' => 'layouts', 'language' => 'languages'] as $field => $list) {
+        $rules = [
+            'bank_details' => 'nullable|string|max:500', 'footer' => 'nullable|string|max:200',
+            'logo_file' => 'nullable|image|mimes:png,jpg,jpeg|max:300',
+        ];
+        foreach (['color' => 'colors', 'font' => 'fonts', 'size' => 'sizes', 'layout' => 'layouts',
+                  'language' => 'languages', 'style' => 'styles', 'logo_position' => 'logo_positions'] as $field => $list) {
             $rules[$field] = ['required', Rule::in(array_keys(config("voucher.$list")))];
         }
-        return $request->validate($rules);
+        $data = $request->validate($rules);
+        unset($data['logo_file']);
+        $data['watermark'] = $request->boolean('watermark');
+
+        // New upload, removed, or keep the current one
+        $data['logo'] = match (true) {
+            $request->hasFile('logo_file') => base64_encode($request->file('logo_file')->getContent()),
+            $request->boolean('remove_logo') => null,
+            default => VoucherTemplate::for($schoolId)->logo,
+        };
+
+        return $data;
     }
 
     private function pdf(Voucher $voucher, VoucherTemplate $template, ?School $school)
     {
-        $mpdf = new \Mpdf\Mpdf(['tempDir' => storage_path('app/mpdf'), 'autoScriptToLang' => true, 'autoLangToFont' => true]);
-        $mpdf->WriteHTML(view('vouchers.pdf', compact('voucher', 'template', 'school'))->render());
+        $pdf = VoucherPdf::render($template->toArray(), [
+            'school' => $school?->name ?? 'Your School',
+            'student' => $voucher->student?->name,
+            'number' => $voucher->id ? 'V-' . str_pad($voucher->id, 5, '0', STR_PAD_LEFT) : 'PREVIEW',
+            'month' => $voucher->month,
+            'issued' => ($voucher->created_at ?? now())->format('d-m-Y'),
+            'due' => $voucher->due_date->format('d-m-Y'),
+            'amount' => $voucher->amount,
+            'late' => $voucher->late_fine,
+            'status' => $voucher->status,
+        ], storage_path('app/mpdf'));
 
-        return response($mpdf->Output('', 'S'), 200, [
+        return response($pdf, 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="voucher-' . $voucher->month . '.pdf"',
         ]);

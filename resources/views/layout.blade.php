@@ -194,7 +194,7 @@
             ['Courses',     'courses',               'book',     in_array($role, ['admin', 'teacher'])],
             ['Students',    'students',              'users',    in_array($role, ['admin', 'teacher'])],
             ['Enrolment',   'enrollments',           'pencil-square-o', in_array($role, ['admin', 'teacher'])],
-            ['Vouchers',    'vouchers',              'money',    $role === 'admin'],
+            ['Vouchers',    'vouchers',              'money',    in_array($role, ['admin', 'teacher'])],
             ['My vouchers', 'my-vouchers',           'money',    $role === 'student'],
             ['Voucher design', 'voucher-design',     'paint-brush', in_array($role, ['admin', 'super_admin'])],
         ];

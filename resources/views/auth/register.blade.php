@@ -66,7 +66,7 @@
                         <label class="form-label">School</label>
                         <select name="school" class="custom-select role-select" required>
                             <option value="">Select your school</option>
-                            @foreach(\App\Models\School::orderBy('name')->pluck('name') as $school)
+                            @foreach(\App\Models\School::pluck('name')->sort(SORT_NATURAL) as $school)
                                 <option @if(old('school') === $school) selected @endif>{{ $school }}</option>
                             @endforeach
                         </select>

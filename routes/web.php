@@ -59,13 +59,13 @@ Route::middleware(['auth'])->group(function () {
         Route::resource("/students", StudentController::class);
         Route::resource("/enrollments", EnrollmentController::class);
         Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
+        Route::get('/vouchers', [VoucherController::class, 'index']);
     });
 
     // FEES
     Route::get('/vouchers/{voucher}/pdf', [VoucherController::class, 'download'])->name('vouchers.pdf');
     Route::get('/my-vouchers', [VoucherController::class, 'mine'])->middleware('role:student');
     Route::middleware(['role:admin'])->group(function () {
-        Route::get('/vouchers', [VoucherController::class, 'index']);
         Route::post('/vouchers', [VoucherController::class, 'store'])->name('vouchers.store');
         Route::post('/vouchers/{voucher}/paid', [VoucherController::class, 'paid'])->name('vouchers.paid');
         Route::get('/voucher-design', [VoucherController::class, 'design']);
@@ -76,7 +76,7 @@ Route::middleware(['auth'])->group(function () {
     // SUPER ADMIN
     Route::middleware(['role:super_admin'])->group(function () {
         Route::get('/schools', function () {
-            return view('admin.schools', ['schools' => \App\Models\School::orderBy('name')->get()]);
+            return view('admin.schools', ['schools' => \App\Models\School::all()->sortBy('name', SORT_NATURAL)]);
         });
         Route::post('/schools', function (\Illuminate\Http\Request $request) {
             $data = $request->validate([
